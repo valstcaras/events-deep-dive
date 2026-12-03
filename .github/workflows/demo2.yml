@@ -19,6 +19,8 @@ jobs:
   build:
     needs: test
     runs-on: ubuntu-latest
+    outputs:
+      script-file: ${{ steps.publish-js-filename.outputs.script-file }}
     steps:
       - name: Get code
         uses: actions/checkout@v3
@@ -26,17 +28,31 @@ jobs:
         run: npm ci
       - name: Build website
         run: npm run build
+        # command to find the JS file in dist/assets folder and later make it available as output for the next job
+      - name: Publish JS filename
+        id: publish-js-filename # must have
+        run: find dist/assets/*.js -type f -execdir echo 'script-file={}' >> $GITHUB_OUTPUT ';'
       - name: Upload artifcats # allows to upload the artifacts as in dist folder
         uses: actions/upload-artifact@v4
         with:
           name: dist-files # name of the artifacts
+          path: dist 
           # multiple paths to the artifacts
-          path:  |
-            dist 
-            package.json
+          #path:  |
+          #  dist 
+          #  package.json
   deploy:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      # Get the build artifacts from the previous job which are run on another machine, so we need to download the artifacts to the current machine
+      - name: Get build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-files # name of the artifacts to download
+      - name: Output contents
+        run: ls 
+      - name: Output filename
+        run: echo "${{ needs.build.outputs.script-file }}" # needs build job outputs - our output identifier
       - name: Deploy
         run: echo "Deploying..."
