@@ -1,5 +1,20 @@
 name: Events Demo 1
-on: ...
+on: 
+  pull_request:
+    types: [opened, edited]
+    branches:
+      - main
+      - 'dev-*'
+      - 'feat/**'
+  workflow_dispatch:
+  # only run on push to main branch and starting with 'dev-' will trigger the workflow
+  push:
+    branches:
+      - main
+      - 'dev-*'
+      - 'feat/**' #feat/new feat/new/button
+    paths_ignore:
+      - '.github/workflows/*' # workflow will not run if only workflow files are changed
 jobs:
   deploy:
     runs-on: ubuntu-latest
