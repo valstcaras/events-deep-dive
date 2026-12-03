@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -37,7 +38,8 @@ jobs:
         run: npm run test
         # will run it only if the previous step fails
       - name: Upload test report
-        if: steps.run-tests.outcome == 'failure'
+        # failure() is a GitHub Actions function that returns true if the previous step failed
+        if: failure() && steps.run-tests.outcome == 'failure'
         uses: actions/upload-artifact@v3
         with:
           name: test-report
