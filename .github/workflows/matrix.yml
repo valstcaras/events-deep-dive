@@ -1,0 +1,33 @@
+name: Matrix demo
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+jobs:
+  build:
+    continue-on-error: true # allows the job to continue even if it fails
+    strategy:
+      matrix:
+        # jobs will run in parallel for each combination of node version and operating system. useful for testing your code on different environments
+        node-version: [12, 14, 16]
+        operating-system: [ubuntu-latest, windows-latest]
+        include: # allows to add additional combinations to the matrix. for example, we want to test node 18 only on ubuntu
+          - node-version: 18
+            operating-system: ubuntu-latest
+        exclude: # allows to exclude certain combinations from the matrix. for example, we don't want to test node 12 on windows
+          - node-version: 12
+            operating-system: windows-latest
+    # run job several times on the matrix of operating systems and node versions
+    runs-on: ${{ matrix.operating-system }}
+    steps:
+      - name: Get code
+        uses: actions/checkout@v3
+      - name: Install Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Install dependencies
+        run: npm ci
+      - name: Build project
+        run: npm run build
