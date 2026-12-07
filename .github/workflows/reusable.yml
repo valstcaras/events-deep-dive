@@ -1,8 +1,22 @@
 name: Reusable workflow demo
-on: workflow_call # to be called from another workflow
+on: 
+  workflow_call: # to be called from another workflow
+    inputs:
+      artifact-name:
+        description: "The name of the artifact to download"
+        required: false
+        default: dist
+        type: string
+      
 jobs:
     deploy:
         runs-on: ubuntu-latest
         steps:
+            - name: Get Code
+              uses: actions/download-artifact@v8
+              with:
+                name: ${{ inputs.artifact-name }} # to get the artifact from the previous workflow
+            - name: list files
+              run: ls
             - name: Output information
               run: echo "Outputting information..."
